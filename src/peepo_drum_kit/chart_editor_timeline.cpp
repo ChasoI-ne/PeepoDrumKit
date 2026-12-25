@@ -3174,52 +3174,6 @@ namespace PeepoDrumKit
 		GridSnapLineAnimationCurrent = Clamp(GridSnapLineAnimationCurrent, 0.0f, 1.0f);
 	}
 
-	// NOTE: Soul gauge HUD on the timeline, placed with the original game's
-	// screen proportions (OpenTaiko defaults on a 1280x720 screen: the bar
-	// starts at x=492/1280, is 700px wide and 44px tall, and the soul orb
-	// sits just past the bar's right end). Unlike the notes themselves it
-	// does not scroll with the chart.
-	static void DrawTimelineSoulGauge(ImDrawList* drawList, ChartContext& context, const Time& cursorTime, const vec2& contentScreenTL, const vec2& contentScreenBR)
-	{
-		const ChartCourse* course = context.ChartSelectedCourse;
-		if (!course)
-			return;
-
-		const f32 percent = GetSoulGaugePercent(context, cursorTime);
-		const f32 normaRate = GetSoulGaugeNormaRate(course->Type);
-
-		const f32 contentWidth = contentScreenBR.x - contentScreenTL.x;
-		const f32 contentHeight = contentScreenBR.y - contentScreenTL.y;
-		const f32 margin = GuiScale(8.0f);
-
-		const f32 barHeight = Clamp(contentHeight * 0.045f, GuiScale(18.0f), GuiScale(36.0f));
-		const f32 soulRadius = barHeight * 0.95f;
-		const f32 barWidth = Clamp(contentWidth * 0.547f, GuiScale(170.0f), GuiScale(760.0f));
-
-		f32 centerY = contentScreenTL.y + margin + soulRadius + GuiScale(4.0f);
-		const f32 maxCenterY = contentScreenBR.y - margin - soulRadius;
-		if (centerY > maxCenterY)
-			centerY = maxCenterY;
-
-		f32 barTLx = contentScreenTL.x + contentWidth * 0.384f;
-		f32 soulCenterX = barTLx + barWidth + soulRadius * 0.8f;
-		const f32 maxSoulCenterX = contentScreenBR.x - margin - soulRadius;
-		if (soulCenterX > maxSoulCenterX)
-		{
-			soulCenterX = maxSoulCenterX;
-			barTLx = soulCenterX - soulRadius * 0.8f - barWidth;
-			if (barTLx < contentScreenTL.x + margin)
-			{
-				barTLx = contentScreenTL.x + margin;
-				soulCenterX = barTLx + barWidth + soulRadius * 0.8f;
-			}
-		}
-
-		const vec2 barTL = vec2(barTLx, centerY - barHeight * 0.5f);
-		const vec2 barBR = vec2(barTLx + barWidth, centerY + barHeight * 0.5f);
-		DrawSoulGauge(drawList, percent, normaRate, barTL, barBR, vec2(soulCenterX, centerY), soulRadius);
-	}
-
 	void ChartTimeline::DrawAllAtEndOfFrame(ChartContext& context)
 	{
 		if (!context.Gfx.IsAsyncLoading())
@@ -3473,9 +3427,6 @@ namespace PeepoDrumKit
 					LocalToScreenSpace(vec2(currentCursorLocalSpaceX, Regions.Content.GetHeight())), Gui::ColorU32WithAlpha(TimelineCursorColor, 0.25f));
 			}
 		}
-
-		// NOTE: Soul gauge HUD fixed at the top of the timeline content, above the notes lane (like the original game)
-		DrawTimelineSoulGauge(DrawListContent, context, cursorTime, Regions.Content.TL, Regions.Content.BR);
 
 		// NOTE: Mouse selection box
 		if (BoxSelection.IsActive)
