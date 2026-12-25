@@ -1,4 +1,5 @@
 #include "chart_editor_widgets.h"
+#include "chart_editor_soul_gauge.h"
 
 namespace PeepoDrumKit
 {
@@ -864,6 +865,32 @@ namespace PeepoDrumKit
 				}
 			}
 			ReverseNoteDrawBuffer.clear();
+		}
+
+		// NOTE: Soul gauge, placed with the original game's screen proportions
+		// (OpenTaiko defaults on a 1280x720 screen: bar at (492,144) sized
+		// 700x44, soul orb centered near (1232,173) with radius 48), above the lane.
+		drawList->ChannelsSetCurrent(3);
+		{
+			const ChartCourse* course = context.ChartSelectedCourse;
+			const Rect& viewport = Camera.ScreenSpaceViewportRect;
+			const f32 viewportWidth = viewport.GetWidth();
+			const f32 viewportHeight = viewport.GetHeight();
+			if (course && viewportWidth > 0.0f && viewportHeight > 0.0f)
+			{
+				const Time gaugeTime = context.GetIsPlayback() ? context.GetCursorBeatAndTime(true).Time : animatedCursorTime;
+				const f32 percent = GetSoulGaugePercent(context, gaugeTime);
+				const f32 normaRate = GetSoulGaugeNormaRate(course->Type);
+
+				const vec2 barTL = viewport.TL + vec2(viewportWidth * (492.0f / 1280.0f), viewportHeight * (144.0f / 720.0f));
+				const vec2 barBR = barTL + vec2(viewportWidth * (700.0f / 1280.0f), viewportHeight * (44.0f / 720.0f));
+				const f32 soulRadiusByHeight = viewportHeight * (48.0f / 720.0f);
+				const f32 soulRadiusByWidth = viewportWidth * (48.0f / 1280.0f);
+				const f32 soulRadius = soulRadiusByHeight < soulRadiusByWidth ? soulRadiusByHeight : soulRadiusByWidth;
+				const vec2 soulCenter = vec2(viewport.TL.x + viewportWidth * (1232.0f / 1280.0f), viewport.TL.y + viewportHeight * (173.0f / 720.0f));
+
+				DrawSoulGauge(drawList, percent, normaRate, barTL, barBR, soulCenter, soulRadius);
+			}
 		}
 		drawList->PopClipRect();
 	}
