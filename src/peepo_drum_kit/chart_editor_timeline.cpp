@@ -3242,7 +3242,7 @@ namespace PeepoDrumKit
 		return ((u32)(alpha + 0.5f) << 24) | ((u32)(red + 0.5f) << 16) | ((u32)(green + 0.5f) << 8) | (u32)(blue + 0.5f);
 	}
 
-	static void DrawTimelineSoulGauge(ImDrawList* drawList, ChartContext& context, const Time& cursorTime, const vec2& notesRowScreenTL, f32 notesRowHeight, f32 contentWidth)
+	static void DrawTimelineSoulGauge(ImDrawList* drawList, ChartContext& context, const Time& cursorTime, const vec2& contentScreenTL, const vec2& contentScreenBR)
 	{
 		const ChartCourse* course = context.ChartSelectedCourse;
 		if (!course)
@@ -3257,11 +3257,13 @@ namespace PeepoDrumKit
 		const f32 height = GuiScale(24.0f);
 		const f32 soulRadius = GuiScale(19.0f);
 		const f32 margin = GuiScale(8.0f);
-		const f32 centerY = notesRowScreenTL.y + notesRowHeight * 0.5f;
+		// NOTE: Like the original game, the gauge is a fixed HUD at the top of the screen, above the notes lane (not scrolling with the chart, and not overlaid on the lane itself)
+		const f32 contentWidth = contentScreenBR.x - contentScreenTL.x;
+		const f32 centerY = contentScreenTL.y + margin + soulRadius + GuiScale(4.0f);
 		const f32 barHalfHeight = height * 0.5f;
 
 		const f32 totalWidth = Clamp(contentWidth * 0.36f, GuiScale(170.0f), GuiScale(470.0f));
-		const f32 barBRx = notesRowScreenTL.x + contentWidth - margin - soulRadius;
+		const f32 barBRx = contentScreenBR.x - margin - soulRadius;
 		const f32 barTLx = barBRx - (totalWidth - soulRadius);
 		const vec2 barTL = vec2(barTLx, centerY - barHalfHeight);
 		const vec2 barBR = vec2(barBRx, centerY + barHalfHeight);
@@ -3512,11 +3514,6 @@ namespace PeepoDrumKit
 		if (TimelineWaveformDrawOrder == WaveformDrawOrder::Background && !context.SongWaveformL.IsEmpty())
 			DrawTimelineContentWaveform(*this, DrawListContent, context.Chart.SongOffset, context.SongWaveformL, context.SongWaveformR, context.SongWaveformFadeAnimationCurrent);
 
-		// NOTE: Soul gauge anchor (captured from the Notes_Normal row below)
-		vec2 soulGaugeNotesRowScreenTL = vec2(0.0f);
-		f32 soulGaugeNotesRowHeight = 0.0f;
-		b8 hasSoulGaugeNotesRow = false;
-
 		// NOTE: Row labels, lines and items
 		{
 			const Time visibleTimeOverdraw = Camera.TimePerScreenPixel() * (Gui::GetFrameHeight() * 4.0f);
@@ -3549,13 +3546,6 @@ namespace PeepoDrumKit
 				{
 					const vec2 screenSpaceBL = LocalToScreenSpace(vec2(0.0f, rowIt.LocalY + rowIt.LocalHeight));
 					DrawListContent->AddLine(screenSpaceBL, screenSpaceBL + vec2(Regions.Content.GetWidth(), 0.0f), TimelineHorizontalRowLineColor);
-				}
-
-				if (rowIt.RowType == TimelineRowType::Notes_Normal)
-				{
-					soulGaugeNotesRowScreenTL = LocalToScreenSpace(vec2(0.0f, rowIt.LocalY));
-					soulGaugeNotesRowHeight = rowIt.LocalHeight;
-					hasSoulGaugeNotesRow = true;
 				}
 
 				// NOTE: Row items
@@ -3610,9 +3600,8 @@ namespace PeepoDrumKit
 			}
 		}
 
-		// NOTE: Soul gauge HUD over the notes lane
-		if (hasSoulGaugeNotesRow)
-			DrawTimelineSoulGauge(DrawListContent, context, cursorTime, soulGaugeNotesRowScreenTL, soulGaugeNotesRowHeight, Regions.Content.GetWidth());
+		// NOTE: Soul gauge HUD fixed at the top of the timeline content, above the notes lane (like the original game)
+		DrawTimelineSoulGauge(DrawListContent, context, cursorTime, Regions.Content.TL, Regions.Content.BR);
 
 		// NOTE: Mouse selection box
 		if (BoxSelection.IsActive)
