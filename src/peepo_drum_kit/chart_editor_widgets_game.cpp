@@ -886,8 +886,12 @@ namespace PeepoDrumKit
 				const vec2 barBR = barTL + vec2(viewportWidth * (700.0f / 1280.0f), viewportHeight * (44.0f / 720.0f));
 				const f32 soulRadiusByHeight = viewportHeight * (48.0f / 720.0f);
 				const f32 soulRadiusByWidth = viewportWidth * (48.0f / 1280.0f);
-				const f32 soulRadius = soulRadiusByHeight < soulRadiusByWidth ? soulRadiusByHeight : soulRadiusByWidth;
-				const vec2 soulCenter = vec2(viewport.TL.x + viewportWidth * (1232.0f / 1280.0f), viewport.TL.y + viewportHeight * (173.0f / 720.0f));
+				const f32 soulRadius = (soulRadiusByHeight < soulRadiusByWidth ? soulRadiusByHeight : soulRadiusByWidth) * 0.92f;
+				f32 soulCenterX = viewport.TL.x + viewportWidth * (1232.0f / 1280.0f);
+				const f32 maxSoulCenterX = viewport.BR.x - soulRadius - 4.0f;
+				if (soulCenterX > maxSoulCenterX)
+					soulCenterX = maxSoulCenterX;
+				const vec2 soulCenter = vec2(soulCenterX, viewport.TL.y + viewportHeight * (173.0f / 720.0f));
 
 				DrawSoulGauge(drawList, percent, normaRate, barTL, barBR, soulCenter, soulRadius);
 			}

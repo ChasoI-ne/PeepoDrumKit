@@ -66,11 +66,12 @@ namespace PeepoDrumKit
 
 	inline u32 LerpSoulGaugeColor(u32 a, u32 b, f32 t)
 	{
+		// NOTE: ImU32 channel order is A<<24 | B<<16 | G<<8 | R
 		const f32 alpha = (f32)((a >> 24) & 0xFF) + ((f32)((b >> 24) & 0xFF) - (f32)((a >> 24) & 0xFF)) * t;
-		const f32 red   = (f32)((a >> 16) & 0xFF) + ((f32)((b >> 16) & 0xFF) - (f32)((a >> 16) & 0xFF)) * t;
+		const f32 blue  = (f32)((a >> 16) & 0xFF) + ((f32)((b >> 16) & 0xFF) - (f32)((a >> 16) & 0xFF)) * t;
 		const f32 green = (f32)((a >> 8) & 0xFF) + ((f32)((b >> 8) & 0xFF) - (f32)((a >> 8) & 0xFF)) * t;
-		const f32 blue  = (f32)(a & 0xFF) + ((f32)(b & 0xFF) - (f32)(a & 0xFF)) * t;
-		return ((u32)(alpha + 0.5f) << 24) | ((u32)(red + 0.5f) << 16) | ((u32)(green + 0.5f) << 8) | (u32)(blue + 0.5f);
+		const f32 red   = (f32)(a & 0xFF) + ((f32)(b & 0xFF) - (f32)(a & 0xFF)) * t;
+		return ((u32)(alpha + 0.5f) << 24) | ((u32)(blue + 0.5f) << 16) | ((u32)(green + 0.5f) << 8) | (u32)(red + 0.5f);
 	}
 
 	// NOTE: Draws the gauge bar between barTL/barBR with the soul orb at soulCenter.
@@ -95,7 +96,7 @@ namespace PeepoDrumKit
 		const i32 filledSegmentCount = Clamp(static_cast<i32>(std::floor(percent * 0.01f * (f32)segmentCount)), 0, segmentCount);
 		const f32 segmentWidth = barWidth / (f32)segmentCount;
 		const f32 grooveMax = barHeight * 0.08f;
-		const f32 groove = segmentWidth * 0.18f < grooveMax ? segmentWidth * 0.18f : grooveMax;
+		const f32 groove = segmentWidth * 0.08f < grooveMax ? segmentWidth * 0.08f : grooveMax;
 		const f32 fillInsetY = barHeight * 0.083f;
 		for (i32 i = 0; i < filledSegmentCount; ++i)
 		{
@@ -160,7 +161,7 @@ namespace PeepoDrumKit
 			{
 				const cstr soulText = "\xE9\xAD\x82"; // NOTE: Soul kanji
 				const ImVec2 textSize = ImGui::CalcTextSize(soulText);
-				drawList->AddText(vec2(soulCenter.x - textSize.x * 0.5f, soulCenter.y - textSize.y * 0.5f), isNormaReached ? 0xFF7A3A00 : 0xFFB8BDC7, soulText);
+				drawList->AddText(vec2(soulCenter.x - textSize.x * 0.5f, soulCenter.y - textSize.y * 0.5f), isNormaReached ? 0xFF003A7A : 0xFFC7BDB8, soulText);
 			}
 			Gui::PopFont();
 		}

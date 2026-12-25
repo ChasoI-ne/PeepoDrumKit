@@ -64,14 +64,15 @@ namespace PeepoDrumKit
 	inline u32 TimelineItemTextUnderlineColor = 0xFFF0F0F0;
 	inline u32 TimelineItemTextUnderlineColorShadow = 0xFF000000;
 
+	// NOTE: Colors are ImU32 (AABBGGRR), like the other theme colors
 	inline u32 TimelineSoulGaugeTrackColor = 0xFF141414;
-	inline u32 TimelineSoulGaugeBorderColor = 0xFF000000;
-	inline u32 TimelineSoulGaugeFillColorA = 0xFFFF9A1F;
-	inline u32 TimelineSoulGaugeFillColorB = 0xFFE63E00;
-	inline u32 TimelineSoulGaugeNormaColor = 0xFFFFD23F;
-	inline u32 TimelineSoulGaugeSoulColor = 0xFF454B57;
-	inline u32 TimelineSoulGaugeSoulLitColor = 0xFFFFC93F;
-	inline u32 TimelineSoulGaugeFlameColor = 0xFFFF7A1A;
+	inline u32 TimelineSoulGaugeBorderColor = 0xFF555555;
+	inline u32 TimelineSoulGaugeFillColorA = 0xFF1F9AFF;
+	inline u32 TimelineSoulGaugeFillColorB = 0xFF003EE6;
+	inline u32 TimelineSoulGaugeNormaColor = 0xFF3FD2FF;
+	inline u32 TimelineSoulGaugeSoulColor = 0xFF574B45;
+	inline u32 TimelineSoulGaugeSoulLitColor = 0xFF3FC9FF;
+	inline u32 TimelineSoulGaugeFlameColor = 0xFF1A7AFF;
 
 	inline u32 TimelineGoGoBackgroundColorBorder = 0xFF1E1E1E;
 	inline u32 TimelineGoGoBackgroundColorBorderSelected = 0xFF979797;
